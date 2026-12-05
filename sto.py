@@ -15,6 +15,29 @@ from pathlib import Path
 import pandas as pd
 from nse import NSE
 
+# Patch nse transport to follow redirects (nseindia.com returns 301 on option-chain)
+import httpx
+from nse.transport import Transport, th as _nse_th
+
+_orig_request = Transport.request
+
+
+def _patched_request(self, url, params=None):
+    _nse_th.check()
+    try:
+        r = self._session.get(url, params=params, timeout=self.timeout, follow_redirects=True)
+    except httpx.ReadTimeout as e:
+        raise TimeoutError("The request timed out.") from e
+    except httpx.RemoteProtocolError as e:
+        self.exit()
+        raise ConnectionError("The connection to the remote server was unexpectedly closed.") from e
+    if not 200 <= r.status_code < 300:
+        raise ConnectionError(f"{url} {r.status_code}: {r.reason_phrase}")
+    return r
+
+
+Transport.request = _patched_request
+
 EXCLUDED = ("ETF", "BEES", "CASE", "NIFTY", "BETA", "LIQUID","MIDCAP","NEXT","GOLD","SILVER")
 CHUNK_SIZE = 500
 
