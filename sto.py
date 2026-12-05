@@ -90,12 +90,25 @@ def create_apinse_copies(total_chunks: int) -> None:
 
 def main():
     print("\nNSE All Stock List Fetcher")
-    with NSE(download_folder=Path.cwd(), server=False, timeout=20) as nse:
-        stocks = get_all_equity_symbols(nse)
+    stocks = []
+    try:
+        with NSE(download_folder=Path.cwd(), server=False, timeout=20) as nse:
+            stocks = get_all_equity_symbols(nse)
+    except Exception as e:
+        print(f"NSE fetch failed: {e}")
 
     if not stocks:
-        print("No symbols fetched.")
-        return
+        existing = sorted(glob.glob("nse_stocks*.txt"))
+        if existing:
+            print(f"No symbols fetched; using existing {len(existing)} stock file(s).")
+            all_syms = []
+            for f in existing:
+                with open(f) as fh:
+                    all_syms.extend(line.strip() for line in fh if line.strip())
+            stocks = sorted(set(all_syms))
+        else:
+            print("No symbols fetched and no existing stock files.")
+            return
 
     save_chunks(stocks)
 
