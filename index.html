@@ -881,7 +881,7 @@
     <div class="stat-card">
       <div style="font-size: 1.8rem; margin-bottom: 8px; opacity: 0.9;"><i class="fas fa-clock"></i></div>
       <div class="stat-label">LAST UPDATED</div>
-      <div class="stat-value" id="lastUpdated">2026-11-03</div>
+      <div class="stat-value" id="lastUpdated">2026-12-05</div>
       <div class="stat-desc">Data freshness</div>
     </div>
   </div>
@@ -2559362,7 +2559362,7 @@ function showTopPerformers() {
     const delivery = parseFloat(deliveryText);
     const rankText = row.cells[rankColIndex]?.textContent.trim().replace(/[^0-9]/g, '') || '';
     const rank = parseInt(rankText, 10);
-    if (!isNaN(delivery) && delivery > 0 && !isNaN(rank) && Math.floor(rank / 10) < 500) {
+    if (!isNaN(delivery) && delivery > 0 && isFinite(rank) && rank > 0 && Math.floor(rank / 10) < 500) {
       stockData.push({ name: stockName, delivery: delivery });
     }
   });
@@ -2559426,7 +2559426,7 @@ function showTopPerformersDuration(startDate, endDate) {
     if (rankColIndex !== -1) {
       const rankText = row.cells[rankColIndex]?.textContent.trim().replace(/[^0-9]/g, '') || '';
       const rank = parseInt(rankText, 10);
-      if (isNaN(rank) || Math.floor(rank / 10) >= 500) return;
+      if (!isFinite(rank) || rank <= 0 || Math.floor(rank / 10) >= 500) return;
     }
     let count = 0;
     allDeliveryIndices.forEach(colIndex => {
