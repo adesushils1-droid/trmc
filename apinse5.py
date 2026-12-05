@@ -266,13 +266,23 @@ def main():
         print("Chunk mode: ranked column will be created after the last list runs.")
 
     results = []
-    with NSE(download_folder=Path.cwd(), server=False, timeout=20) as nse:
+    nse = None
+    try:
+        nse = NSE(download_folder=Path.cwd(), server=False, timeout=20)
+    except Exception as e:
+        print(f"NSE connection failed: {e}; proceeding with existing data only.")
+
+    if nse is not None:
         for symbol in stocks:
             data = get_stock_data(nse, symbol)
             if data:
                 element_int = int(data['market_cap'] / 10_000_000) if data['market_cap'] else 0
                 results.append({'stock': symbol, 'element_int': element_int, 'delivery': data['delivery_percentage']})
                 print(f"{symbol}: Market Cap = Rs {data['market_cap_cr']:,.2f} Cr, Delivery % = {data['delivery_percentage']:.2f}%")
+        try:
+            nse.exit()
+        except Exception:
+            pass
 
     # Sort and rank by market cap descending
     sorted_results = sorted(results, key=lambda x: x.get('element_int', 0) if x.get('element_int') else 0, reverse=True)
