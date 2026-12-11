@@ -1,0 +1,3 @@
+# Crontab for trmc - Run sushilrun.py Mon-Fri at 18:00 (6:00 PM)
+# Skips weekends and NSE market holidays automatically (handled inside sushilrun.py)
+0 18 * * 1-5 /home/codespace/.python/current/bin/python3 /workspaces/trmc/sushilrun.py >> /workspaces/trmc/sushilrun_cron.log 2>&1

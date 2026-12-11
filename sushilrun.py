@@ -3,6 +3,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import date
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -23,6 +24,29 @@ def discover_apinse_files():
     return [name for _, name in files]
 
 
+def is_weekend(today: date):
+    return today.weekday() >= 5  # 5=Sat, 6=Sun
+
+
+def is_market_holiday(today: date):
+    import json
+    from pathlib import Path
+
+    holiday_file = Path(BASE_DIR) / "nse_holidays_upto_2040.json"
+    fallback_file = Path(BASE_DIR) / "nse_holidays_2026.json"
+    file_to_use = holiday_file if holiday_file.exists() else fallback_file
+    if not file_to_use.exists():
+        print("Warning: No holiday file found, assuming no holidays", file=sys.stderr)
+        return False
+    with open(file_to_use) as f:
+        data = json.load(f)
+    today_str = today.isoformat()
+    for h in data.get("holidays", []):
+        if h["date"] == today_str:
+            return True
+    return False
+
+
 SCRIPTS = ["sto.py"] + discover_apinse_files() + ["web.py"]
 
 
@@ -36,6 +60,18 @@ def run_script(name):
 
 
 def main():
+    today = date.today()
+
+    if is_weekend(today):
+        print(f"Today ({today.isoformat()}) is a weekend. Skipping run.")
+        return
+
+    if is_market_holiday(today):
+        print(f"Today ({today.isoformat()}) is a market holiday. Skipping run.")
+        return
+
+    print(f"Today ({today.isoformat()}) is a trading day. Proceeding with run...\n")
+
     for script in SCRIPTS:
         run_script(script)
 
