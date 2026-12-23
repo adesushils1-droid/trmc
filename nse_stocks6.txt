@@ -1,4 +1,3 @@
-VGCL
 VGL
 VGUARD
 VHL
